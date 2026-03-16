@@ -1,12 +1,22 @@
 import { INestApplication } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
-import { MCPServer } from '@mastra/mcp';
 import { randomUUID } from 'crypto';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { OAuthService } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
 import { runWithContext } from './async.storage';
+
+const nativeImport = new Function(
+  'specifier',
+  'return import(specifier)'
+) as (specifier: string) => Promise<unknown>;
+
+let mcpPromise: Promise<typeof import('@mastra/mcp')> | undefined;
+const loadMcp = () =>
+  (mcpPromise ??=
+    nativeImport('@mastra/mcp') as Promise<typeof import('@mastra/mcp')>);
 export const startMcp = async (app: INestApplication) => {
+  const { MCPServer } = await loadMcp();
   const mastraService = app.get(MastraService, { strict: false });
   const organizationService = app.get(OrganizationService, { strict: false });
   const oauthService = app.get(OAuthService, { strict: false });

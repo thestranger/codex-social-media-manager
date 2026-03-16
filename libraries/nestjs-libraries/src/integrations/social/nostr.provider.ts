@@ -7,7 +7,6 @@ import {
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import dayjs from 'dayjs';
 import { SocialAbstract } from '@gitroom/nestjs-libraries/integrations/social.abstract';
-import { getPublicKey, Relay, finalizeEvent, SimplePool } from 'nostr-tools';
 
 import WebSocket from 'ws';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
@@ -16,6 +15,13 @@ import { Integration } from '@prisma/client';
 // @ts-ignore
 global.WebSocket = WebSocket;
 
+let nostrToolsPromise: Promise<typeof import('nostr-tools')> | undefined;
+const loadNostrTools = () => (nostrToolsPromise ??= import('nostr-tools'));
+
+let poolPromise: Promise<any> | undefined;
+const loadPool = () =>
+  (poolPromise ??= loadNostrTools().then(({ SimplePool }) => new SimplePool()));
+
 const list = [
   'wss://nos.lol',
   'wss://relay.damus.io',
@@ -23,8 +29,6 @@ const list = [
   'wss://temp.iris.to',
   'wss://vault.iris.to',
 ];
-
-const pool = new SimplePool();
 
 export class NostrProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 5;
@@ -72,6 +76,7 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
   }
 
   private async findRelayInformation(pubkey: string) {
+    const pool = await loadPool();
     // This queries ALL relays in parallel and resolves with
     // the first matching event from ANY relay.
     const evt = await pool.get(list, {
@@ -97,6 +102,7 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
   }
 
   private async publish(pubkey: string, event: any) {
+    const { Relay } = await loadNostrTools();
     let id = '';
     for (const relay of list) {
       try {
@@ -137,6 +143,7 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
     try {
       const body = JSON.parse(Buffer.from(params.code, 'base64').toString());
 
+      const { getPublicKey } = await loadNostrTools();
       const pubkey = getPublicKey(
         Uint8Array.from(
           body.password.match(/.{1,2}/g).map((byte: any) => parseInt(byte, 16))
@@ -175,6 +182,7 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
     const { password } = AuthService.verifyJWT(accessToken) as any;
     const [firstPost] = postDetails;
 
+    const { finalizeEvent } = await loadNostrTools();
     const textEvent = finalizeEvent(
       {
         kind: 1, // Text note
@@ -209,6 +217,7 @@ export class NostrProvider extends SocialAbstract implements SocialProvider {
     const [commentPost] = postDetails;
     const replyToId = lastCommentId || postId;
 
+    const { finalizeEvent } = await loadNostrTools();
     const textEvent = finalizeEvent(
       {
         kind: 1, // Text note

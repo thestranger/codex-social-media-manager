@@ -6,7 +6,6 @@ services:
   postiz-postgres:
     # ref: https://hub.docker.com/_/postgres
     image: postgres:17-alpine # 17.0
-    container_name: postiz-postgres
     restart: always
     environment:
       POSTGRES_PASSWORD: postiz-local-pwd
@@ -22,7 +21,6 @@ services:
   postiz-redis:
     # ref: https://hub.docker.com/_/redis
     image: redis:7-alpine # 7.4.0
-    container_name: postiz-redis
     restart: always
     ports:
       - 6379:6379
@@ -31,10 +29,9 @@ services:
   postiz-pg-admin:
     # ref: https://hub.docker.com/r/dpage/pgadmin4/tags
     image: dpage/pgadmin4:latest
-    container_name: postiz-pg-admin
     restart: always
     ports:
-      - 8081:80
+      - 8082:80
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -43,7 +40,6 @@ services:
   postiz-redisinsight:
     # ref: https://hub.docker.com/r/redis/redisinsight
     image: redis/redisinsight:latest
-    container_name: postiz-redisinsight
     links:
       - postiz-redis
     ports:
@@ -55,15 +51,15 @@ services:
     restart: always
 
   temporal-elasticsearch:
-    container_name: temporal-elasticsearch
-    image: elasticsearch:7.17.27
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.26
+    platform: linux/amd64
     environment:
       - cluster.routing.allocation.disk.threshold_enabled=true
       - cluster.routing.allocation.disk.watermark.low=512mb
       - cluster.routing.allocation.disk.watermark.high=256mb
       - cluster.routing.allocation.disk.watermark.flood_stage=128mb
       - discovery.type=single-node
-      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
       - xpack.security.enabled=false
     networks:
       - temporal-network
@@ -73,7 +69,6 @@ services:
       - /var/lib/elasticsearch/data
 
   temporal-postgresql:
-    container_name: temporal-postgresql
     image: postgres:16
     environment:
       POSTGRES_PASSWORD: temporal
@@ -86,7 +81,6 @@ services:
       - /var/lib/postgresql/data
 
   temporal:
-    container_name: temporal
     ports:
       - "7233:7233"
     image: temporalio/auto-setup:1.28.1
@@ -112,7 +106,6 @@ services:
       kompose.volume.type: configMap
 
   temporal-admin-tools:
-    container_name: temporal-admin-tools
     image: temporalio/admin-tools:1.28.1-tctl-1.18.4-cli-1.4.1
     environment:
       - TEMPORAL_ADDRESS=temporal:7233
@@ -125,7 +118,6 @@ services:
     tty: true
 
   temporal-ui:
-    container_name: temporal-ui
     image: temporalio/ui:2.34.0
     environment:
       - TEMPORAL_ADDRESS=temporal:7233
@@ -145,4 +137,3 @@ networks:
     external: false
   temporal-network:
     driver: bridge
-    name: temporal-network
