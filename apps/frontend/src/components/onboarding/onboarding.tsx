@@ -3,7 +3,6 @@
 import { FC, useCallback, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { OnboardingModal } from '@gitroom/frontend/components/onboarding/onboarding.modal';
 
 export const Onboarding: FC = () => {
@@ -11,7 +10,6 @@ export const Onboarding: FC = () => {
   const modal = useModals();
   const router = useRouter();
   const modalOpen = useRef(false);
-  const t = useT();
 
   const handleClose = useCallback(() => {
     modal.closeAll();
@@ -32,7 +30,7 @@ export const Onboarding: FC = () => {
     }
     modalOpen.current = true;
     modal.openModal({
-      // title: t('onboarding', 'Welcome to Postiz'),
+      // title: t('onboarding', 'Welcome to Leroy.ai'),
       withCloseButton: true,
       closeOnEscape: false,
       removeLayout: true,
@@ -41,7 +39,7 @@ export const Onboarding: FC = () => {
       onClose: handleClose,
       children: <OnboardingModal onClose={handleClose} />,
     });
-  }, [query, handleClose, t]);
-  
+  }, [query, handleClose]);
+
   return null;
 };

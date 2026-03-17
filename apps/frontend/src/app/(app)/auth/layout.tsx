@@ -6,6 +6,7 @@ import Image from 'next/image';
 import loadDynamic from 'next/dynamic';
 import { TestimonialComponent } from '@gitroom/frontend/components/auth/testimonial.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
+import { BRAND_NAME } from '@gitroom/helpers/utils/branding';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 export default async function AuthLayout({
   children,
@@ -25,11 +26,10 @@ export default async function AuthLayout({
         </div>
       </div>
       <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
-        <div className="text-center">
-          Over <span className="text-[42px] text-[#FC69FF]">20,000+</span>{' '}
-          Entrepreneurs use
+        <div className="max-w-[540px] text-center">
+          <span className="text-[42px] text-[#FC69FF]">{BRAND_NAME}</span>
           <br />
-          Postiz To Grow Their Social Presence
+          Plan, create, and publish your social content faster
         </div>
         <TestimonialComponent />
       </div>

@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { OAuthService } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
 import { runWithContext } from './async.storage';
+import { BRAND_MCP_NAME } from '@gitroom/helpers/utils/branding';
 
 const nativeImport = new Function(
   'specifier',
@@ -35,7 +36,7 @@ export const startMcp = async (app: INestApplication) => {
   const tools = await agent.getTools();
 
   const serverConfig = {
-    name: 'Postiz MCP',
+    name: BRAND_MCP_NAME,
     version: '1.0.0',
     tools,
     agents: { postiz: agent },

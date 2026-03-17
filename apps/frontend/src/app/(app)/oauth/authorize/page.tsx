@@ -174,8 +174,8 @@ export default function OAuthAuthorizePage() {
           </div>
 
           <div className="border-t border-[#2A2929] pt-[16px]">
-            <div className="text-[14px] text-gray-400 mb-[12px]">
-              This application is requesting access to your Postiz account. It
+          <div className="text-[14px] text-gray-400 mb-[12px]">
+              This application is requesting access to your Leroy.ai account. It
               will be able to:
             </div>
             <ul className="text-[14px] list-disc list-inside space-y-[4px]">

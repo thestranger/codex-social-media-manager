@@ -8,6 +8,7 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useDecisionModal, useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { MediaBox } from '@gitroom/frontend/components/media/media.component';
 import copy from 'copy-to-clipboard';
+import { BRAND_NAME } from '@gitroom/helpers/utils/branding';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
 const useOAuthApp = () => {
@@ -195,7 +196,7 @@ export const DeveloperComponent: FC = () => {
           <div className="text-customColor18 mt-[4px]">
             {t(
               'create_an_oauth_application',
-              'Create an OAuth application to allow third-party integrations with Postiz on behalf of your users.'
+              `Create an OAuth application to allow third-party integrations with ${BRAND_NAME} on behalf of your users.`
             )}
             <br />
             <a
